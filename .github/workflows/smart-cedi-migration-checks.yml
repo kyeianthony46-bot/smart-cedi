@@ -22,6 +22,12 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse to run against main
+        if: ${{ inputs.target_branch == 'main' }}
+        run: |
+          echo "Refusing to run migration checks against main. Select prep/vercel-migration."
+          exit 1
+
       - name: Check out migration branch
         uses: actions/checkout@v4
         with:
@@ -57,7 +63,7 @@ jobs:
             exit 0
           fi
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
           git commit -m "chore: refresh lockfile for Vercel migration"
           git push origin HEAD:${{ inputs.target_branch || github.head_ref || github.ref_name }}
